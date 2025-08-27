@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Stopwatch Clock</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: linear-gradient(135deg, #667eea, #764ba2);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      margin: 0;
+      color: #fff;
+    }
+
+    .container {
+      text-align: center;
+    }
+
+    /* Clock Face */
+    .clock {
+      position: relative;
+      width: 280px;
+      height: 280px;
+      border: 8px solid #fff;
+      border-radius: 50%;
+      margin: 0 auto 20px;
+      background: rgba(255, 255, 255, 0.05);
+      box-shadow: 0 0 20px rgba(0,0,0,0.5) inset, 0 0 15px rgba(255,255,255,0.2);
+    }
+
+    /* Numbers */
+    .number {
+      position: absolute;
+      font-size: 1.2em;
+      font-weight: bold;
+      color: #fff;
+      transform: translate(-50%, -50%);
+    }
+
+    /* Second Hand */
+    .hand {
+  position: absolute;
+  width: 3px;
+  height: 45%;
+  background: #ff4081;
+  top: 50%;
+  left: 50%;
+  transform-origin: bottom center;
+  transform: translate(-50%, -100%) rotate(0deg);
+  transition: transform 0.05s linear;
+}
+
+    /* Center Dot */
+    .center-dot {
+      position: absolute;
+      width: 14px;
+      height: 14px;
+      background: #ff4081;
+      border-radius: 50%;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+    }
+
+    /* Digital Timer */
+    .time {
+      font-size: 2em;
+      margin-bottom: 20px;
+      letter-spacing: 2px;
+    }
+
+    /* Buttons */
+    .buttons button {
+      padding: 10px 20px;
+      margin: 5px;
+      font-size: 1em;
+      border: none;
+      border-radius: 5px;
+      cursor: pointer;
+      transition: 0.3s;
+    }
+
+    .start { background: #4caf50; color: white; }
+    .stop { background: #f44336; color: white; }
+    .reset { background: #2196f3; color: white; }
+
+    .buttons button:hover {
+      opacity: 0.8;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="clock" id="clock">
+      <div class="hand" id="hand"></div>
+      <div class="center-dot"></div>
+    </div>
+    <div class="time" id="time">00:00:00.00</div>
+    <div class="buttons">
+      <button class="start" onclick="startStopwatch()">Start</button>
+      <button class="stop" onclick="stopStopwatch()">Stop</button>
+      <button class="reset" onclick="resetStopwatch()">Reset</button>
+    </div>
+  </div>
+
+  <script>
+    let startTime, updatedTime, difference, tInterval;
+    let running = false;
+    let hand = document.getElementById("hand");
+    let timeDisplay = document.getElementById("time");
+    let clock = document.getElementById("clock");
+
+    // Add numbers dynamically (1–12)
+    function createNumbers() {
+      const radius = 120;
+      for (let i = 1; i <= 12; i++) {
+        const angle = (i * 30) * Math.PI / 180;
+        const x = 140 + radius * Math.sin(angle);
+        const y = 140 - radius * Math.cos(angle);
+
+        const number = document.createElement("div");
+        number.classList.add("number");
+        number.style.left = x + "px";
+        number.style.top = y + "px";
+        number.textContent = i;
+        clock.appendChild(number);
+      }
+    }
+    createNumbers();
+
+    function startStopwatch() {
+      if (!running) {
+        startTime = new Date().getTime() - (difference || 0);
+        tInterval = setInterval(updateTime, 10);
+        running = true;
+      }
+    }
+
+    function stopStopwatch() {
+      clearInterval(tInterval);
+      running = false;
+    }
+
+    function resetStopwatch() {
+      clearInterval(tInterval);
+      running = false;
+      difference = 0;
+      timeDisplay.innerHTML = "00:00:00.00";
+      hand.style.transform = `translate(-50%, -100%) rotate(0deg)`;
+
+    }
+
+    function updateTime() {
+      updatedTime = new Date().getTime();
+      difference = updatedTime - startTime;
+
+      let hours = Math.floor((difference / (1000 * 60 * 60)) % 24);
+      let minutes = Math.floor((difference / (1000 * 60)) % 60);
+      let seconds = Math.floor((difference / 1000) % 60);
+      let milliseconds = Math.floor((difference % 1000) / 10);
+
+      timeDisplay.innerHTML =
+        (hours < 10 ? "0" + hours : hours) + ":" +
+        (minutes < 10 ? "0" + minutes : minutes) + ":" +
+        (seconds < 10 ? "0" + seconds : seconds) + "." +
+        (milliseconds < 10 ? "0" + milliseconds : milliseconds);
+
+      // Now start from 12 o'clock
+      let angle = (seconds + milliseconds / 100) * 6; 
+     hand.style.transform = `translate(-50%, -100%) rotate(${angle}deg)`; 
+    }
+  </script>
+</body>
+</html>
